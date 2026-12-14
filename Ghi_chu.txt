@@ -1,0 +1,48 @@
+Bài toán ở đây: Nếu ngân hang chỉ biết được những thông của khách hang đến vay nợ như tuổi, thu nhập, lịch sự vay nợ,.... thì làm sao biết được rang người đó có trả được nợ hay không 
+Input: 
+Nhóm				Cột
+Thông tin cá nhân		age, MonthlyIncome, NumberOfDependents
+Mức độ vay và nợ hiện tại	RevolvingUtilizationOfUnsecuredLines (tỷ lệ dùng hạn mức thẻ/vay tín chấp), DebtRatio (tỷ lệ nợ trên thu nhập), NumberOfOpenCreditLinesAndLoans, NumberRealEstateLoansOrLines
+Lịch sử trễ hạn			NumberOfTime30-59DaysPastDueNotWorse, NumberOfTime60-89DaysPastDueNotWorse, NumberOfTimes90DaysLate
+
+Output: 
+1: khách hang bị nợ xấu trong 2 năm 
+0: không bị nợ xấu 
+
+
+
+Bước 1: chuẩn bị môi trường làm việc 
+- kết nối tài khoản GitHub
+-  tạo ra một file tên credit-scoring-api mới trên máy tính dành riêng cho dự án 
+- tạo ra một trường ảo .venv để cài những thư viện mà không anh hưởng đến máy tính 
+- cài các thư viện (scikit, pandas, Fast API ......)
+- tạo một thư mục tên requirement.txt nhằm in ra danh sách version của tất cả các thư viện. sau này có thể dễ dàng tải lại mà ko bị xung đột với các phiên bản mới 
+
+1.2) Tạo các file với mục đích khác nhau 
+- data: file lưu trữ data tải về
+- EDA notebook: bang để ghi những số lieu giup thực hiện EDA(explortary data analyst) 
+-src: file lưu code xử lí dữ lieu và train mô hình 
+-api: code API
+-test: code kiểm tra thử 
+- model: mô hình sau huấn luyện 
+- tạo một file có đuôi ,gitignore. Tất cả những gì cho vào file này như data, .venv,... thì đều sẽ không được đẩy lên GitHub 
+
+
+Bước 2: Dự lieu và EDA 
+- tải file có tên cs-training.csv về làm bộ dữ lieu 
+- sau khi tải về thì kiểm tra dữ lieu
++ 1: đánh dấu là vỡ nợ     0:trả được nợ
+- tạo một nhánh branch mới tên feature/model
+- tạo ra hai file .py:  
++ preprocess.py: dọn, chuẩn bị dữ liệu 
++ train.py     : lấy dữ lieu sạch, dạy hai mô hình chấm điểm rồi lưu mô hình tốt nhất
+***Chỗ này cần học cụ thể 
+
+Bước 3: train model 
+- Ta chạy hai mô hình song song với cùng bộ dữ lieu và hệ thông chấm điểm AUC, KS để tìm xem mô hình nào có độ chính xác cao hơn. Thông thường XGBoost được chọn vì độ phức tạp trong cách tính điểm. Tuy nhiên trong ngân hang người ta cũng dữ lại kết quả của Logistic regression vì cách giải thích dễ dàng trong cơ chế tính điểm của nó 
+- Kết quả : Logistic Regression: AUC 0,8569, KS 0,5631
+	    XGBoost: AUC 0,8700, KS 0,5875
+===> Chọn mô hình XGBoost vì có độ chính xác nhỉnh hơn một tí  
+
+Bước 4: Theo dõi các lần huấn luyện bang MLFLow
+ Cứ môi lan thay doi mot tham số trong mô 
