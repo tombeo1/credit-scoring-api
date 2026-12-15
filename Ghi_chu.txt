@@ -6,10 +6,7 @@ Mức độ vay và nợ hiện tại	RevolvingUtilizationOfUnsecuredLines (tỷ
 Lịch sử trễ hạn			NumberOfTime30-59DaysPastDueNotWorse, NumberOfTime60-89DaysPastDueNotWorse, NumberOfTimes90DaysLate
 
 Output: 
-1: khách hang bị nợ xấu trong 2 năm 
-0: không bị nợ xấu 
-
-
+xác suất vỡ nợ 
 
 Bước 1: chuẩn bị môi trường làm việc 
 - kết nối tài khoản GitHub
@@ -45,4 +42,37 @@ Bước 3: train model
 ===> Chọn mô hình XGBoost vì có độ chính xác nhỉnh hơn một tí  
 
 Bước 4: Theo dõi các lần huấn luyện bang MLFLow
- Cứ môi lan thay doi mot tham số trong mô 
+ Cứ môi lan thay doi mot tham số trong mô hình, ta cần một nơi để lưu trữ kết quả và những thông tin của lần đó. 
+- tạo một file tên mlflow.db để lưu kết quả của các lần chạy 
+- Phần logic huấn luyện giữ nguyên. Chỉ có hai thay đổi: tham số được gom thành biến riêng, và mỗi mô hình được bọc trong with mlflow.start_run(...) để ghi tham số và điểm số.
+- khi chạy thì sẽ tạo ra một trang local host để hiện kết quả 
+
+
+Bước 5: Viết API bang fastAPI ( đây là bước để tạo thành một cái app hay dịch vụ web thay vì chỉ chạy code được ở trên máy bạn )
+Các bước thực hiện: 
+Ứng dụng bên ngoài (Web/App ngân hàng) gửi một gói tin chứa thông tin khách hàng (tuổi, thu nhập, số lần trễ hạn...) sang cổng FastAPI.  
+FastAPI nhận gói tin, nhét vào  model đã train sẵn.   
+FastAPI trả ngược lại kết quả (ví dụ: {"probability": 0.12, "decision": "Approve"}) 
+
+- tạo một nhánh mới tên feature để chỉnh sửa 
+- file schemas.py:
++ class CustomerInput: Quy định dữ liệu đầu vào như age, monthlyincome,....
++ class PredictionOutput: Quy định dữ liệu đầu ra 
++ File_to_feature: Tạo một bộ từ khóa nhằm khiến cho tên API ngắn gọn hơn 
+- file main.y:
++ B1: def lifespan: RAM sẽ đọc và lưu file models/model.jolib đúng 1 lần duy nhất ngay khi khởi động server FastAPI và xóa sau khi tắt server. Nếu cứ mỗi lần gửi API là gửi về ổ cứng thì sẽ rất tốn thời gian. 
++ B2: def health: kiểm tra xem server đã chạy chưa. Nếu rồi thì trả về Ok
++ B3: luồng xử lí chính:
+Lấy dữ liệu khách hàng gửi , dùng bảng từ điển file_to_feature để từ tên biến ngắn gọn về đúng tên biến gốc 
+Biến thông tin thành một Dataframe như trong file csv luc huấn luyện 
+GỌi lại hàm clean_feature để dọn dữ liệu như lúc train
+Tính xác suất vỡ nợ và làm tròn %
+
+
+
+
+
+
+
+
+
