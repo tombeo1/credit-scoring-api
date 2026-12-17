@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
-
+from pathlib import Path
+from fastapi.responses import FileResponse
 import joblib
 import pandas as pd
 from fastapi import FastAPI
@@ -22,6 +23,10 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Credit Scoring API", lifespan=lifespan)
+@app.get("/", include_in_schema=False)
+def home():
+    html_path = Path(__file__).resolve().parent.parent / "static" / "index.html"
+    return FileResponse(html_path)
 
 
 @app.get("/health")

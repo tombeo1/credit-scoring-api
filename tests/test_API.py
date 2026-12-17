@@ -61,4 +61,4 @@ def test_risky_customer_scores_higher_than_safe_customer():
     with TestClient(app) as client:
         safe = client.post("/predict", json=VALID).json()["probability_of_default"]
         risky = client.post("/predict", json=RISKY).json()["probability_of_default"]
-        assert risky > safe
+        assert risky > safedocker --version
