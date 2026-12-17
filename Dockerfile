@@ -12,6 +12,10 @@ RUN pip install --no-cache-dir -r requirements-api.txt
 
 COPY src/ src/
 COPY app/ app/
+COPY src/ src/
+COPY app/ app/
+COPY static/ static/
+COPY models/ models/
 COPY models/ models/
 
 EXPOSE 8000
